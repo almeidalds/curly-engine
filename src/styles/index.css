@@ -4,18 +4,26 @@
 
 @layer base {
   :root {
-    font-family: 'Segoe UI', Inter, system-ui, sans-serif;
-    color: #53575b;
-    background: #edf4f7;
+    font-family: 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif;
+    color: #334155;
+    background: #f4f7fa;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
+    --ink: #102a43;
+    --muted: #64748b;
+    --line: #dde6ec;
+    --surface: #ffffff;
+    --canvas: #f4f7fa;
+    --navy: #063b5b;
+    --brand: #007da5;
   }
 
   * { box-sizing: border-box; }
-  body { margin: 0; min-width: 320px; min-height: 100vh; background: #edf4f7; }
+  html { background: var(--canvas); }
+  body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--canvas); }
   button, input, select, textarea { font: inherit; }
   button { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 2px solid #006184; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid #0284a8; outline-offset: 3px; }
   ::selection { color: #ffffff; background: #006184; }
 
   * { scrollbar-width: thin; scrollbar-color: #b7c3c9 transparent; }
@@ -24,18 +32,18 @@
 }
 
 @layer components {
-  .page-title { @apply text-[1.75rem] font-bold tracking-[-0.035em] text-black sm:text-[2rem]; }
-  .page-subtitle { @apply mt-1.5 max-w-3xl text-sm leading-6 text-slate-500 sm:text-base; }
+  .page-title { @apply text-[1.85rem] font-bold tracking-[-0.045em] text-slate-950 sm:text-[2.15rem]; }
+  .page-subtitle { @apply mt-1 max-w-3xl text-sm leading-6 text-slate-500 sm:text-[0.95rem]; }
   .eyebrow { @apply mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand; }
-  .panel { @apply rounded-2xl border border-[#D0D3D3] bg-white shadow-[0_4px_14px_rgba(0,48,87,0.055)]; }
-  .panel-header { @apply flex flex-col justify-between gap-2 border-b border-[#E0E2E2] px-5 py-4 sm:flex-row sm:items-center; }
-  .panel-title { @apply text-base font-bold tracking-[-0.01em] text-black; }
+  .panel { @apply rounded-[1.35rem] border border-[#DDE6EC] bg-white shadow-[0_1px_2px_rgba(15,42,61,0.03),0_10px_30px_rgba(15,42,61,0.045)]; }
+  .panel-header { @apply flex flex-col justify-between gap-2 border-b border-[#E7EDF1] px-5 py-[1.1rem] sm:flex-row sm:items-center; }
+  .panel-title { @apply text-base font-bold tracking-[-0.015em] text-slate-950; }
   .panel-subtitle { @apply mt-1 text-sm leading-5 text-slate-500; }
   .section-title { @apply flex items-center gap-2 text-sm font-bold uppercase tracking-[0.08em] text-slate-700; }
-  .section-title::before { content: ''; @apply h-4 w-1 rounded-full bg-brand; }
-  .field { @apply min-h-10 w-full rounded-lg border border-[#D0D3D3] bg-white px-3 py-2 text-sm text-[#53575B] shadow-[0_1px_1px_rgba(0,48,87,0.025)] placeholder:text-[#878A8C] hover:border-[#A9ADAD] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15; }
-  .filter-surface { @apply rounded-2xl border border-[#D0D3D3] bg-white p-3 shadow-[0_5px_16px_rgba(0,48,87,0.055)]; }
-  .icon-button { @apply grid h-10 w-10 place-items-center rounded-lg border border-[#D0D3D3] bg-white text-[#53575B] shadow-[0_1px_1px_rgba(0,48,87,0.03)] transition-colors hover:border-[#A9ADAD] hover:bg-[#EFEFE7] hover:text-brand-dark; }
+  .section-title::before { content: ''; @apply h-4 w-1 rounded-full bg-[#007DA5]; }
+  .field { @apply min-h-10 w-full rounded-xl border border-[#D8E2E8] bg-white px-3 py-2 text-sm text-slate-700 shadow-[0_1px_2px_rgba(15,42,61,0.025)] placeholder:text-slate-400 hover:border-[#B5C7D2] focus:border-[#0086AC] focus:outline-none focus:ring-4 focus:ring-[#B0EEFC]/35; }
+  .filter-surface { @apply rounded-[1.15rem] border border-[#DDE6EC] bg-white/90 p-3 shadow-[0_8px_24px_rgba(15,42,61,0.045)] backdrop-blur-sm; }
+  .icon-button { @apply grid h-10 w-10 place-items-center rounded-xl border border-[#D8E2E8] bg-white text-slate-600 shadow-[0_1px_2px_rgba(15,42,61,0.03)] transition-all hover:-translate-y-px hover:border-[#AFC4CF] hover:bg-[#F4FAFC] hover:text-brand-dark; }
   select.field {
     appearance: none;
     padding-right: 2.25rem;
@@ -44,6 +52,13 @@
     background-position: right 0.7rem center;
   }
 }
+
+@keyframes content-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.page-enter { animation: content-in 360ms ease-out both; }
 
 @media (max-width: 639px) {
   header > div:first-child { flex-wrap: wrap; }

@@ -1,4 +1,4 @@
-import { BedDouble, ChevronRight, Search, X } from 'lucide-react';
+import { Building, CalendarDays, ChevronRight, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CATEGORIES } from '../config/constants';
 import type { MaintenanceRequest, RoomSummary } from '../types';
@@ -22,12 +22,13 @@ export function RoomsPage({ requests, onSelectRequest }: { requests: Maintenance
       pending: items.filter((item) => item.status === 'Pendente').length,
       completed: items.filter((item) => item.status === 'Concluído').length,
       lastMaintenance: [...items].filter((item) => item.completedAt).sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))[0]?.completedAt,
-      categories: [...new Set(items.map((item) => item.category))],
+      categories: [...new Set(items.flatMap((item) => item.categories))],
     })).sort((a, b) => (a.floor ?? '').localeCompare(b.floor ?? '') || a.room.localeCompare(b.room));
   }, [requests]);
-  const floors = [...new Set(summaries.map((room) => room.floor).filter(Boolean))] as string[];
-  const filtered = summaries.filter((room) => normalize(room.room).includes(normalize(search)) && (!floor || room.floor === floor) && (!category || room.categories.includes(category)) && (!situation || (situation === 'open' ? room.open > 0 : situation === 'pending' ? room.pending > 0 : room.open === 0)));
-  const groups = floors.map((currentFloor) => ({ floor: currentFloor, rooms: filtered.filter((room) => room.floor === currentFloor) })).filter((group) => group.rooms.length);
+  const floorLabel = (value?: string) => value || 'Andar não informado';
+  const floors = [...new Set(summaries.map((room) => floorLabel(room.floor)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const filtered = summaries.filter((room) => normalize(room.room).includes(normalize(search)) && (!floor || floorLabel(room.floor) === floor) && (!category || room.categories.includes(category)) && (!situation || (situation === 'open' ? room.open > 0 : situation === 'pending' ? room.pending > 0 : room.open === 0)));
+  const groups = floors.map((currentFloor) => ({ floor: currentFloor, rooms: filtered.filter((room) => floorLabel(room.floor) === currentFloor) })).filter((group) => group.rooms.length);
   const roomRequests = requests.filter((request) => request.room === selectedRoom).sort((a, b) => b.openedAt.localeCompare(a.openedAt));
 
   return (
@@ -40,16 +41,75 @@ export function RoomsPage({ requests, onSelectRequest }: { requests: Maintenance
         <select className="field" value={situation} onChange={(event) => setSituation(event.target.value)}><option value="">Todas as situações</option><option value="open">Com solicitações abertas</option><option value="pending">Com solicitações pendentes</option><option value="clear">Sem solicitações abertas</option></select>
       </div>
 
-      {groups.length ? groups.map((group) => <section key={group.floor}><div className="mb-3 flex items-center gap-2"><h2 className="text-base font-bold text-slate-800">{group.floor}</h2><span className="text-sm text-slate-400">{group.rooms.length} quartos nos dados de demonstração</span></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{group.rooms.map((room) => <RoomCard key={room.room} room={room} onClick={() => setSelectedRoom(room.room)} />)}</div></section>) : <div className="panel"><EmptyState title="Nenhum quarto encontrado" /></div>}
+      {groups.length ? groups.map((group) => <section key={group.floor}><h2 className="mb-3 text-sm font-bold uppercase tracking-[0.08em] text-slate-500">{group.floor}</h2><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{group.rooms.map((room) => <RoomCard key={room.room} room={room} onClick={() => setSelectedRoom(room.room)} />)}</div></section>) : <div className="panel"><EmptyState title="Nenhum quarto encontrado" /></div>}
 
-      {selectedRoom && <><div className="fixed inset-0 z-50 bg-slate-950/30" onClick={() => setSelectedRoom(null)} /><aside className="fixed inset-y-0 right-0 z-[55] flex w-full flex-col bg-white shadow-panel md:w-[560px]"><div className="flex items-start justify-between border-b border-slate-200 px-5 py-4"><div><span className="text-xs font-bold uppercase tracking-wide text-brand">Detalhes do quarto</span><h2 className="mt-1 text-2xl font-bold text-slate-900">Quarto {selectedRoom}</h2><p className="text-sm text-slate-500">{roomRequests[0]?.floor}</p></div><button onClick={() => setSelectedRoom(null)} className="rounded-md p-2 text-slate-500 hover:bg-slate-100"><X size={20} /></button></div><div className="flex-1 overflow-y-auto p-5"><div className="grid grid-cols-3 gap-3">{[['Abertas', roomRequests.filter((item) => item.status !== 'Concluído').length], ['Em atendimento', roomRequests.filter((item) => item.status === 'Em atendimento').length], ['Pendentes', roomRequests.filter((item) => item.status === 'Pendente').length]].map(([label, value]) => <div key={String(label)} className="rounded-md border border-slate-200 p-3"><strong className="block text-2xl text-slate-900">{value}</strong><span className="text-xs text-slate-500">{label}</span></div>)}</div><h3 className="section-title mt-6">Solicitações e histórico</h3><div className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200">{roomRequests.map((request) => <button key={request.id} onClick={() => onSelectRequest(request)} className="flex w-full items-center justify-between gap-3 p-3 text-left hover:bg-slate-50"><span className="min-w-0"><span className="block text-sm font-bold text-brand-dark">{request.protocol} · {request.category}</span><span className="mt-1 block truncate text-sm text-slate-600">{request.description}</span><span className="mt-1 block text-xs text-slate-400">{request.status} · {formatDate(request.openedAt)}</span></span><ChevronRight size={17} className="shrink-0 text-slate-400" /></button>)}</div><h3 className="section-title mt-6">Problemas recorrentes</h3><p className="mt-2 text-sm text-slate-600">{roomRequests.length > 1 ? `Há ${roomRequests.length} registros neste quarto, concentrados em ${[...new Set(roomRequests.map((item) => item.category))].join(', ')}.` : 'Ainda não há dados suficientes para identificar recorrência.'}</p></div></aside></>}
+      {selectedRoom && <>
+        <div className="fixed inset-0 z-50 bg-[#062A40]/45 backdrop-blur-[3px]" onClick={() => setSelectedRoom(null)} />
+        <aside
+          className="fixed left-1/2 top-1/2 z-[55] flex h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-[1040px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[10px] border border-white/50 bg-white shadow-[0_24px_70px_rgba(7,42,62,0.24)] sm:h-[calc(100vh-2rem)] sm:w-[calc(100%-2rem)] sm:max-h-[940px]"
+          aria-label={`Detalhes do quarto ${selectedRoom}`}
+          aria-modal="true"
+          role="dialog"
+        >
+          <div className="flex shrink-0 items-start justify-between border-b border-[#0A5275] bg-[#073B5B] px-5 py-5 text-white sm:px-6">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-sky-100/75">Detalhes do quarto</span>
+              <h2 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-white">Quarto {selectedRoom}</h2>
+              <p className="mt-0.5 text-sm text-sky-100/70">{roomRequests[0]?.floor || 'Andar não informado'}</p>
+            </div>
+            <button onClick={() => setSelectedRoom(null)} className="rounded-lg border border-white/15 p-2.5 text-white transition-colors hover:bg-white/10" aria-label="Fechar janela"><X size={20} /></button>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto bg-[#FBFCFD] px-5 py-5 sm:px-6 sm:py-6">
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                ['Abertas', roomRequests.filter((item) => item.status !== 'Concluído').length],
+                ['Em atendimento', roomRequests.filter((item) => item.status === 'Em atendimento').length],
+                ['Pendentes', roomRequests.filter((item) => item.status === 'Pendente').length],
+              ].map(([label, value]) => <div key={String(label)} className="rounded-xl border border-[#DCE5EA] bg-white p-4"><strong className="block text-2xl text-slate-950">{value}</strong><span className="mt-1 block text-xs text-slate-500">{label}</span></div>)}
+            </div>
+
+            <h3 className="section-title mt-6">Solicitações e histórico</h3>
+            <div className="mt-3 divide-y divide-[#E7EDF1] overflow-hidden rounded-xl border border-[#DCE5EA] bg-white">
+              {roomRequests.map((request) => <button key={request.id} onClick={() => onSelectRequest(request)} className="group flex w-full items-center justify-between gap-3 p-4 text-left transition-colors hover:bg-[#F4F9FB]"><span className="min-w-0"><span className="block text-sm font-bold text-brand-dark">{request.protocol} · {request.category}</span><span className="mt-1 block truncate text-sm text-slate-600">{request.description}</span><span className="mt-1 block text-xs text-slate-400">{request.status} · {formatDate(request.openedAt)}</span></span><ChevronRight size={17} className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5" /></button>)}
+            </div>
+
+            <section className="mt-6 rounded-xl border border-[#DCE5EA] bg-white p-4">
+              <h3 className="section-title">Problemas recorrentes</h3>
+              <p className="mt-3 text-sm leading-6 text-slate-600">{roomRequests.length > 1 ? `Há ${roomRequests.length} registros neste quarto, concentrados em ${[...new Set(roomRequests.map((item) => item.category))].join(', ')}.` : 'Ainda não há dados suficientes para identificar recorrência.'}</p>
+            </section>
+          </div>
+        </aside>
+      </>}
     </div>
   );
 }
 
 function RoomCard({ room, onClick }: { room: RoomSummary; onClick: () => void }) {
-  const tone = room.pending ? 'border-l-[#E66A1F]' : room.inProgress ? 'border-l-[#006184]' : room.open ? 'border-l-[#007DA5]' : 'border-l-[#318D43]';
-  return <button onClick={onClick} className={`rounded-xl border border-[#D0D3D3] border-l-4 bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,48,87,0.04)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-[#006184]/40 hover:shadow-[0_7px_18px_rgba(0,48,87,0.08)] ${tone}`}><div className="flex items-start justify-between"><span className="flex items-center gap-3"><span className="rounded-lg border border-[#D0D3D3] bg-[#EFEFE7] p-2.5 text-[#005175]"><BedDouble size={20} /></span><span><strong className="block text-lg tracking-[-0.02em] text-black">{room.room}</strong><span className="text-xs text-[#676B6E]">{room.floor}</span></span></span><ChevronRight size={18} className="text-[#878A8C]" /></div><div className="mt-4 grid grid-cols-4 gap-2 rounded-lg bg-[#EFEFE7] px-2 py-3 text-center"><RoomCount label="Abertas" value={room.open} /><RoomCount label="Em curso" value={room.inProgress} /><RoomCount label="Pendentes" value={room.pending} /><RoomCount label="Concl." value={room.completed} /></div><div className="mt-3 border-t border-[#E0E2E2] pt-3 text-xs text-[#676B6E]"><p className="truncate">{room.categories.join(' · ')}</p><p className="mt-1">Última manutenção: <strong className="text-[#53575B]">{formatDate(room.lastMaintenance)}</strong></p></div></button>;
-}
+  const situation = room.pending
+    ? { dot: 'bg-[#E88518]', text: `${room.pending} pendente${room.pending > 1 ? 's' : ''}` }
+    : room.inProgress
+      ? { dot: 'bg-[#08799E]', text: `${room.inProgress} em atendimento` }
+      : room.open
+        ? { dot: 'bg-[#0793B6]', text: `${room.open} aberta${room.open > 1 ? 's' : ''}` }
+        : { dot: 'bg-[#43A053]', text: 'Sem solicitações abertas' };
 
-function RoomCount({ label, value }: { label: string; value: number }) { return <span><strong className="block text-base text-slate-800">{value}</strong><span className="text-[11px] text-slate-500">{label}</span></span>; }
+  return (
+    <button onClick={onClick} className="group rounded-2xl border border-[#DCE5EA] bg-white p-4 text-left shadow-[0_3px_12px_rgba(15,42,61,0.04)] transition-[border-color,box-shadow] hover:border-[#B9CCD6] hover:shadow-[0_6px_16px_rgba(15,42,61,0.07)]">
+      <span className="flex items-start justify-between gap-4">
+        <span>
+          <strong className="block text-lg tracking-[-0.025em] text-slate-950">Quarto {room.room}</strong>
+          <span className="mt-0.5 block text-xs text-slate-500">{room.floor || 'Andar não informado'}</span>
+        </span>
+        <span className="flex items-center gap-2 pt-1 text-xs font-semibold text-slate-600"><span className={`h-2 w-2 rounded-full ${situation.dot}`} />{situation.text}</span>
+      </span>
+
+      <span className="mt-4 block truncate text-sm text-slate-600">{room.categories.join(' · ')}</span>
+
+      <span className="mt-4 flex items-center justify-between gap-3 border-t border-[#E7EDF1] pt-3 text-xs text-slate-500">
+        <span className="flex items-center gap-1.5"><CalendarDays size={14} />Última manutenção: <strong className="font-semibold text-slate-700">{formatDate(room.lastMaintenance)}</strong></span>
+        <ChevronRight size={17} className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5" />
+      </span>
+    </button>
+  );
+}

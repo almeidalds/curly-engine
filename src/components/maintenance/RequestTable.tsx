@@ -26,7 +26,7 @@ export function RequestTable({ requests, onSelect, compact = false }: { requests
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[880px] border-collapse text-left text-sm">
-        <thead className="bg-[#EFEFE7] text-xs uppercase tracking-[0.06em] text-[#676B6E]">
+        <thead className="bg-[#F6F9FA] text-[11px] uppercase tracking-[0.075em] text-slate-500">
           <tr>
             {([
               ['protocol', 'Protocolo'], ['room', 'Quarto'], ['category', 'Categoria'],
@@ -43,9 +43,9 @@ export function RequestTable({ requests, onSelect, compact = false }: { requests
         </thead>
         <tbody>
           {sorted.map((request) => (
-            <tr key={request.id} onClick={() => onSelect(request)} className="group cursor-pointer border-b border-[#E0E2E2] bg-white transition-colors hover:bg-[#B0EEFC]/20">
-              <td className="whitespace-nowrap px-3 py-3.5 font-bold text-brand-dark group-hover:text-brand">{request.protocol}</td>
-              <td className="px-3 py-3.5"><span className="rounded-md bg-[#E0E2E2] px-2 py-1 font-bold text-black">{request.room}</span></td>
+            <tr key={request.id} onClick={() => onSelect(request)} className="group cursor-pointer border-b border-[#E9EEF1] bg-white transition-colors last:border-0 hover:bg-[#F3FBFD]">
+              <td className="whitespace-nowrap px-3 py-3.5 font-bold text-[#075E7B] group-hover:text-[#007DA5]">{request.protocol}</td>
+              <td className="px-3 py-3.5"><span className="rounded-lg bg-[#EEF3F5] px-2.5 py-1 font-bold text-slate-800">{request.room}</span></td>
               <td className="px-3 py-3 text-slate-600">{request.category}</td>
               <td className="max-w-[280px] px-3 py-3 text-slate-600" title={request.description}>{truncate(request.description, compact ? 58 : 82)}</td>
               {!compact && <td className="whitespace-nowrap px-3 py-3 text-slate-600">{request.missionaryName}</td>}

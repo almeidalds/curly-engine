@@ -1,11 +1,13 @@
 export type MaintenanceStatus = 'Novo' | 'Em atendimento' | 'Pendente' | 'Concluído';
-export type EvidenceType = 'Antes da manutenção' | 'Durante a manutenção' | 'Depois da manutenção';
+export type EvidenceType = 'Antes da manutenção' | 'Durante a manutenção' | 'Depois da manutenção' | 'Outros';
 export type UserRole = 'maintenance' | 'admin';
 
 export interface User {
   id: string;
   name: string;
   role: UserRole;
+  email?: string;
+  directoryObjectId?: string;
   avatarUrl?: string;
 }
 
@@ -40,8 +42,10 @@ export interface MaintenanceRequest {
   room: string;
   floor?: string;
   category: string;
+  categories: string[];
   description: string;
   status: MaintenanceStatus;
+  assigneeId?: string;
   assignee?: string;
   openedAt: string;
   startedAt?: string;
@@ -49,9 +53,14 @@ export interface MaintenanceRequest {
   pendingReason?: string;
   serviceDescription?: string;
   notes?: string;
+  source?: string;
+  modifiedAt?: string;
+  versionNumber?: number;
   relatedRequestIds: string[];
   photos: PhotoEvidence[];
   activities: Activity[];
+  detailsState?: 'idle' | 'loading' | 'loaded' | 'error';
+  detailsError?: string;
 }
 
 export interface RoomSummary {

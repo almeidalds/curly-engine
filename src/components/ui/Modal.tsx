@@ -14,8 +14,8 @@ interface ModalProps {
 export function Modal({ open, title, description, children, footer, onClose }: ModalProps) {
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/35 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true">
-      <div className="max-h-[92vh] w-full overflow-hidden rounded-t-2xl border border-[#dfe5e8] bg-white shadow-[0_20px_45px_rgba(15,23,42,0.18)] sm:max-w-lg sm:rounded-2xl">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[#062A40]/35 p-0 backdrop-blur-[2px] sm:items-center sm:p-5" role="dialog" aria-modal="true">
+      <div className="max-h-[92vh] w-full overflow-hidden rounded-t-[1.4rem] border border-[#DDE6EC] bg-white shadow-[0_24px_60px_rgba(7,42,62,0.2)] sm:max-w-lg sm:rounded-[1.4rem]">
         <div className="flex items-start justify-between border-b border-[#e1e7ea] bg-[#f8fafb] px-5 py-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">{title}</h2>

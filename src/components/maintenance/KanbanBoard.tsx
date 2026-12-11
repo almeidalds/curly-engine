@@ -6,7 +6,7 @@ import { StatusBadge } from '../ui/StatusBadge';
 const columns: MaintenanceStatus[] = ['Novo', 'Em atendimento', 'Pendente'];
 const columnAccent: Record<string, string> = { Novo: 'border-t-[#007DA5]', 'Em atendimento': 'border-t-[#006184]', Pendente: 'border-t-[#E66A1F]' };
 
-export function KanbanBoard({ requests, onSelect, onDropStatus }: { requests: MaintenanceRequest[]; onSelect: (request: MaintenanceRequest) => void; onDropStatus: (request: MaintenanceRequest, status: MaintenanceStatus) => void }) {
+export function KanbanBoard({ requests, readOnly, onSelect, onDropStatus }: { requests: MaintenanceRequest[]; readOnly: boolean; onSelect: (request: MaintenanceRequest) => void; onDropStatus: (request: MaintenanceRequest, status: MaintenanceStatus) => void }) {
   return (
     <div className="grid min-w-[860px] grid-cols-3 gap-4">
       {columns.map((status) => {
@@ -14,8 +14,8 @@ export function KanbanBoard({ requests, onSelect, onDropStatus }: { requests: Ma
         return (
           <section
             key={status}
-            className={`min-h-[460px] rounded-xl border border-[#D0D3D3] border-t-[3px] bg-[#EFEFE7] ${columnAccent[status]}`}
-            onDragOver={(event) => event.preventDefault()}
+            className={`min-h-[460px] overflow-hidden rounded-[1.2rem] border border-[#DDE6EC] border-t-[3px] bg-[#F2F5F7] shadow-[0_8px_24px_rgba(15,42,61,0.04)] ${columnAccent[status]}`}
+            onDragOver={(event) => { if (!readOnly) event.preventDefault(); }}
             onDrop={(event) => {
               const item = requests.find((request) => request.id === event.dataTransfer.getData('text/request-id'));
               if (item && item.status !== status) onDropStatus(item, status);
@@ -26,10 +26,10 @@ export function KanbanBoard({ requests, onSelect, onDropStatus }: { requests: Ma
               {items.map((request) => (
                 <article
                   key={request.id}
-                  draggable
+                  draggable={!readOnly}
                   onDragStart={(event) => event.dataTransfer.setData('text/request-id', request.id)}
                   onClick={() => onSelect(request)}
-                  className="cursor-pointer rounded-lg border border-[#dce3e7] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-brand/35 hover:shadow-[0_6px_14px_rgba(15,23,42,0.07)]"
+                  className="cursor-pointer rounded-2xl border border-[#DDE6EC] bg-white p-3.5 shadow-[0_1px_2px_rgba(15,42,61,0.04)] transition-[border-color,box-shadow,transform] hover:-translate-y-1 hover:border-brand/35 hover:shadow-[0_10px_20px_rgba(15,42,61,0.08)]"
                 >
                   <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-brand-dark">{request.protocol}</span><GripVertical size={15} className="text-slate-400" /></div>
                   <div className="mt-2 flex items-center gap-2"><span className="rounded bg-brand-light px-1.5 py-0.5 text-sm font-bold text-brand-dark">{request.room}</span><span className="text-sm font-semibold text-slate-600">{request.category}</span></div>

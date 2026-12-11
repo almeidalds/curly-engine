@@ -3,6 +3,7 @@ import type { MaintenanceRequest } from '../types';
 export const formatDate = (value?: string, withTime = false) => {
   if (!value) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -10,9 +11,25 @@ export const formatDate = (value?: string, withTime = false) => {
   }).format(new Date(value));
 };
 
+export const toSaoPauloDateKey = (value?: string) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? '';
+  return part('year') + '-' + part('month') + '-' + part('day');
+};
+
 export const formatDuration = (start?: string, end?: string) => {
   if (!start || !end) return '—';
-  const minutes = Math.max(0, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000));
+  const difference = new Date(end).getTime() - new Date(start).getTime();
+  if (!Number.isFinite(difference) || difference < 0) return '—';
+  const minutes = Math.round(difference / 60000);
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
