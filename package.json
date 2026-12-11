@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json --pretty false && tsc --noEmit -p tsconfig.node.json --pretty false"
   },
   "dependencies": {
+    "@microsoft/power-apps": "^1.6.1",
     "@vitejs/plugin-react": "latest",
     "lucide-react": "latest",
     "react": "latest",
@@ -17,6 +18,7 @@
     "vite": "latest"
   },
   "devDependencies": {
+    "@microsoft/power-apps-cli": "1.5.0",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "autoprefixer": "latest",

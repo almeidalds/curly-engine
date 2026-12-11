@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "appId": null,
+  "appDisplayName": "IMTC - Manutenção",
+  "region": "prod",
+  "appType": "CodeApp",
+  "environmentId": "cc252a27-2450-e8e0-ba74-da5dfb286011",
+  "description": " ",
+  "buildPath": "./dist",
+  "buildEntryPoint": "index.html",
+  "localAppUrl": "http://localhost:3000",
+  "logoPath": "Default",
+  "connectionReferences": {},
+  "databaseReferences": {
+    "default.cds": {
+      "dataSources": {
+        "maintenancerequests": {
+          "entitySetName": "imtcbra_maintenancerequests",
+          "logicalName": "imtcbra_maintenancerequest",
+          "isHidden": false
+        },
+        "maintenanceevidences": {
+          "entitySetName": "imtcbra_maintenanceevidences",
+          "logicalName": "imtcbra_maintenanceevidence",
+          "isHidden": false
+        },
+        "maintenancehistories": {
+          "entitySetName": "imtcbra_maintenancehistories",
+          "logicalName": "imtcbra_maintenancehistory",
+          "isHidden": false
+        },
+        "users": {
+          "entitySetName": "systemusers",
+          "logicalName": "systemuser",
+          "isHidden": false
+        }
+      },
+      "environmentVariableName": ""
+    }
+  }
+}
