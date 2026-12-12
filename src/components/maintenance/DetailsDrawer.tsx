@@ -74,9 +74,9 @@ export function DetailsDrawer({ request, allRequests, currentUser, saving, readO
             <section>
               <h3 className="section-title">Informações do missionário</h3>
               <div className="mt-3 grid gap-4 rounded-xl border border-[#dfe5e8] bg-[#f7f9fa] p-4 sm:grid-cols-2">
-                <Info label="Nome declarado" value={request.missionaryName} icon={<UserRound size={15} />} />
-                <Info label="Missionary ID" value={request.missionaryId} />
-                <Info label="Quarto informado" value={request.room} />
+                <Info label="Nome" value={request.missionaryName} icon={<UserRound size={15} />} />
+                <Info label="ID" value={request.missionaryId} />
+                <Info label="Quarto" value={request.room} />
                 <Info label="E-mail verificado" value={request.verifiedEmail} icon={<MailCheck size={15} className="text-emerald-600" />} highlight />
               </div>
             </section>
@@ -108,20 +108,20 @@ export function DetailsDrawer({ request, allRequests, currentUser, saving, readO
               <h3 className="section-title">Informações do atendimento</h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <Info label="Responsável" value={request.assignee ?? 'Não definido'} />
-                <Info label="Início do atendimento" value={formatDate(request.startedAt, true)} />
+                <Info label="Início" value={formatDate(request.startedAt, true)} />
                 {request.pendingReason && <Info label="Motivo da pendência" value={request.pendingReason} />}
                 {request.completedAt && <Info label="Conclusão" value={formatDate(request.completedAt, true)} />}
               </div>
               {request.serviceDescription && <div className="mt-3 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900"><strong className="block text-xs uppercase tracking-wide">Serviço realizado</strong><span className="mt-1 block">{request.serviceDescription}</span></div>}
               {request.notes && <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3"><strong className="block text-xs uppercase tracking-wide text-slate-500">Observações registradas</strong><p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{request.notes}</p></div>}
-              <label className="mt-4 block text-sm font-medium text-slate-700">Observações internas
+              <label className="mt-4 block text-sm font-medium text-slate-700">Observações:
                 <textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} className="field mt-1.5 resize-none" placeholder="Adicione uma nova observação para a equipe" readOnly={readOnly || request.status === 'Concluído'} />
               </label>
               {request.status !== 'Concluído' && <Button className="mt-2" size="sm" loading={saving} disabled={readOnly || !notes.trim()} onClick={async () => { const result = await onSaveNotes(request.id, notes); if (result) setNotes(''); }}>Adicionar observação</Button>}
             </section>
 
             <section>
-              <div className="flex items-center justify-between gap-3"><h3 className="section-title">Fotografias da manutenção</h3><span className="text-xs text-slate-500">{request.photos.length} arquivo{request.photos.length === 1 ? '' : 's'}</span></div>
+              <div className="flex items-center justify-between gap-3"><h3 className="section-title">Imagens: </h3><span className="text-xs text-slate-500">{request.photos.length} arquivo{request.photos.length === 1 ? '' : 's'}</span></div>
               {request.photos.length > 0 ? (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {request.photos.map((photo) => (
@@ -131,7 +131,7 @@ export function DetailsDrawer({ request, allRequests, currentUser, saving, readO
                     </div>
                   ))}
                 </div>
-              ) : <div className="mt-3 rounded-md border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500"><Camera size={22} className="mx-auto mb-2 text-slate-400" />Nenhuma fotografia adicionada.</div>}
+              ) : <div className="mt-3 rounded-md border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500"><Camera size={22} className="mx-auto mb-2 text-slate-400" />Nenhuma imagem anexada.</div>}
               <div className="mt-3 grid gap-2 rounded-xl border border-[#dfe5e8] bg-[#f7f9fa] p-3 sm:grid-cols-[1fr_1fr_auto]">
                 <select className="field" value={photoType} disabled={!photosEnabled} onChange={(event) => setPhotoType(event.target.value as EvidenceType)}><option>Antes da manutenção</option><option>Durante a manutenção</option><option>Depois da manutenção</option><option>Outros</option></select>
                 <input className="field" value={photoDescription} disabled={!photosEnabled} onChange={(event) => setPhotoDescription(event.target.value)} placeholder="Descrição opcional" />
@@ -141,7 +141,7 @@ export function DetailsDrawer({ request, allRequests, currentUser, saving, readO
             </section>
 
             <section>
-              <h3 className="section-title">Histórico de atividades</h3>
+              <h3 className="section-title">Histórico: </h3>
               {request.detailsState === 'loading' && <p className="mt-3 text-sm text-slate-500">Carregando histórico do Dataverse…</p>}
               {request.detailsError && <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{request.detailsError}</p>}
               <ol className="mt-4 space-y-0">

@@ -64,7 +64,7 @@ export function OverviewPage({ requests, onSelect, onOpenRequests }: { requests:
         </section>
 
         <section className="panel p-5 lg:p-6">
-          <div><h2 className="panel-title">Quartos com solicitações abertas</h2><p className="panel-subtitle">Locais que exigem atenção da equipe</p></div>
+          <div><h2 className="panel-title">Quartos com solicitações abertas</h2></div>
           <div className="mt-3 divide-y divide-slate-100">
             {rooms.map(([room, items]) => (
               <button key={room} onClick={() => onOpenRequests({ room })} className="group -mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-4 rounded-xl px-2 py-3 text-left transition-colors hover:bg-[#F2FAFC]">
